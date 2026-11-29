@@ -55,6 +55,28 @@ static void print_error(void)
 }
 
 /**
+ * print_product - prints non-leading digits of result array and frees memory
+ * @res: array holding product digits
+ * @total_len: total length of result array
+ */
+static void print_product(int *res, int total_len)
+{
+	int i, started = 0;
+
+	for (i = 0; i < total_len; i++)
+	{
+		if (res[i] != 0)
+			started = 1;
+		if (started)
+			_putchar(res[i] + '0');
+	}
+	if (!started)
+		_putchar('0');
+	_putchar('\n');
+	free(res);
+}
+
+/**
  * multiply_strings - multiplies two numeric strings and prints the result
  * @s1: first numeric string
  * @s2: second numeric string
@@ -65,11 +87,14 @@ static void multiply_strings(char *s1, char *s2)
 	int len2 = _strlen(s2);
 	int total_len = len1 + len2;
 	int *res;
-	int i, j, prod, sum, started = 0;
+	int i, j, prod, sum;
 
-	res = calloc(total_len, sizeof(int));
+	res = malloc(sizeof(int) * total_len);
 	if (res == NULL)
 		exit(98);
+
+	for (i = 0; i < total_len; i++)
+		res[i] = 0;
 
 	for (i = len1 - 1; i >= 0; i--)
 	{
@@ -82,18 +107,7 @@ static void multiply_strings(char *s1, char *s2)
 		}
 	}
 
-	for (i = 0; i < total_len; i++)
-	{
-		if (res[i] != 0)
-			started = 1;
-		if (started)
-			_putchar(res[i] + '0');
-	}
-	if (!started)
-		_putchar('0');
-	_putchar('\n');
-
-	free(res);
+	print_product(res, total_len);
 }
 
 /**
