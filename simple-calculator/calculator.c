@@ -1,86 +1,117 @@
 #include <stdio.h>
 
 /**
- * print_menu - displays the calculator menu
- *
- * Return: void
+ * clear_stdin - discards remaining invalid characters from stdin
  */
-void print_menu(void)
+void clear_stdin(void)
 {
-	printf("Simple Calculator\n");
-	printf("1) Add\n");
-	printf("2) Subtract\n");
-	printf("3) Multiply\n");
-	printf("4) Divide\n");
-	printf("0) Quit\n");
+	int c;
+
+	while ((c = getchar()) != '\n' && c != EOF)
+		;
 }
 
 /**
- * print_div_result - prints floating-point result without trailing zeros
- * @res: result to format and print
+ * read_operand - prompts and reads a valid numeric operand
+ * @prompt: prompt label ("A: " or "B: ")
+ * @num: pointer to store the parsed number
  *
- * Return: void
+ * Return: 1 on valid input, 0 on EOF
  */
-void print_div_result(double res)
+int read_operand(const char *prompt, double *num)
 {
-	if (res == (long)res)
-		printf("Result: %ld\n", (long)res);
-	else
-		printf("Result: %g\n", res);
+	int status, next;
+
+	while (1)
+	{
+		printf("%s", prompt);
+		status = scanf("%lf", num);
+		if (status == EOF)
+			return (0);
+		if (status == 1)
+		{
+			next = getchar();
+			if (next == '\n' || next == EOF)
+				return (1);
+		}
+		clear_stdin();
+		printf("Invalid number\n");
+	}
 }
 
 /**
- * main - simple calculator entry point supporting all operations
+ * compute_result - performs the selected arithmetic operation
+ * @choice: operation code (1: add, 2: sub, 3: mul, 4: div)
+ * @a: first operand
+ * @b: second operand
+ */
+void compute_result(int choice, double a, double b)
+{
+	if (choice == 1)
+		printf("Result: %g\n", a + b);
+	else if (choice == 2)
+		printf("Result: %g\n", a - b);
+	else if (choice == 3)
+		printf("Result: %g\n", a * b);
+	else if (choice == 4)
+	{
+		if (b == 0)
+			printf("Error: Division by zero\n");
+		else
+			printf("Result: %g\n", a / b);
+	}
+}
+
+/**
+ * read_choice - reads and validates the menu choice
+ * @choice: pointer to store menu selection
  *
- * Return: Always 0 (Success)
+ * Return: 1 on valid choice, 0 on EOF
+ */
+int read_choice(int *choice)
+{
+	int status, next;
+
+	while (1)
+	{
+		printf("Choice: ");
+		status = scanf("%d", choice);
+		if (status == EOF)
+			return (0);
+		if (status == 1)
+		{
+			next = getchar();
+			if ((next == '\n' || next == EOF) && *choice >= 0 && *choice <= 4)
+				return (1);
+		}
+		else
+		{
+			clear_stdin();
+		}
+		printf("Invalid choice\n");
+	}
+}
+
+/**
+ * main - entry point for simple calculator with invalid input recovery
+ *
+ * Return: Always 0
  */
 int main(void)
 {
 	int choice;
-	int a, b;
-	int running = 1;
+	double a, b;
 
-	while (running)
+	while (1)
 	{
-		print_menu();
-		printf("Choice: ");
-
-		if (scanf("%d", &choice) != 1)
+		printf("1. Add\n2. Subtract\n3. Multiply\n4. Divide\n0. Quit\n");
+		if (!read_choice(&choice) || choice == 0)
 			break;
-
-		if (choice == 0)
-		{
-			printf("Bye!\n");
-			running = 0;
-		}
-		else if (choice >= 1 && choice <= 4)
-		{
-			printf("A: ");
-			if (scanf("%d", &a) != 1)
-				break;
-			printf("B: ");
-			if (scanf("%d", &b) != 1)
-				break;
-
-			if (choice == 1)
-				printf("Result: %d\n", a + b);
-			else if (choice == 2)
-				printf("Result: %d\n", a - b);
-			else if (choice == 3)
-				printf("Result: %d\n", a * b);
-			else if (choice == 4)
-			{
-				if (b == 0)
-					printf("Error: division by zero\n");
-				else
-					print_div_result((double)a / b);
-			}
-		}
-		else
-		{
-			printf("Invalid choice\n");
-		}
+		if (!read_operand("A: ", &a))
+			break;
+		if (!read_operand("B: ", &b))
+			break;
+		compute_result(choice, a, b);
 	}
-
 	return (0);
 }
