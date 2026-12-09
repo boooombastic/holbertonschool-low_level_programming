@@ -78,6 +78,37 @@ void insert_sorted_node(shash_table_t *ht, shash_node_t *new_node)
 }
 
 /**
+ * create_shash_node - allocates and initializes a new sorted hash node
+ * @key: the key string to duplicate
+ * @value: the value string to duplicate
+ *
+ * Return: pointer to the new node, or NULL on failure
+ */
+shash_node_t *create_shash_node(const char *key, const char *value)
+{
+	shash_node_t *new_node;
+	char *key_copy, *val_copy;
+
+	new_node = malloc(sizeof(shash_node_t));
+	if (new_node == NULL)
+		return (NULL);
+
+	key_copy = strdup(key);
+	val_copy = strdup(value);
+	if (key_copy == NULL || val_copy == NULL)
+	{
+		free(key_copy);
+		free(val_copy);
+		free(new_node);
+		return (NULL);
+	}
+
+	new_node->key = key_copy;
+	new_node->value = val_copy;
+	return (new_node);
+}
+
+/**
  * shash_table_set - adds or updates an element in a sorted hash table
  * @ht: pointer to the sorted hash table
  * @key: the key string (cannot be empty)
@@ -89,7 +120,7 @@ int shash_table_set(shash_table_t *ht, const char *key, const char *value)
 {
 	unsigned long int index;
 	shash_node_t *new_node, *curr;
-	char *val_copy, *key_copy;
+	char *val_copy;
 
 	if (ht == NULL || key == NULL || *key == '\0' || value == NULL)
 		return (0);
@@ -110,20 +141,10 @@ int shash_table_set(shash_table_t *ht, const char *key, const char *value)
 		curr = curr->next;
 	}
 
-	new_node = malloc(sizeof(shash_node_t));
+	new_node = create_shash_node(key, value);
 	if (new_node == NULL)
 		return (0);
-	key_copy = strdup(key);
-	val_copy = strdup(value);
-	if (key_copy == NULL || val_copy == NULL)
-	{
-		free(key_copy);
-		free(val_copy);
-		free(new_node);
-		return (0);
-	}
-	new_node->key = key_copy;
-	new_node->value = val_copy;
+
 	new_node->next = ht->array[index];
 	ht->array[index] = new_node;
 	insert_sorted_node(ht, new_node);
